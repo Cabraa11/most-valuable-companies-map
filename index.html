@@ -1,0 +1,1126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>World's Top 100 Most Valuable Companies (2026)</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root { --panel-top: 70px; }
+
+  body {
+    font-family: 'IBM Plex Sans', sans-serif;
+    background: #0a0e1a;
+    color: #e8eaf0;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  header {
+    padding: 14px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: rgba(10,14,26,0.95);
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+    flex-shrink: 0;
+    z-index: 10;
+  }
+
+  .header-left { display: flex; align-items: center; gap: 16px; }
+
+  .logo {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    color: #fff;
+  }
+
+  .logo span { color: #4a9eff; }
+
+  .subtitle {
+    font-size: 12px;
+    color: rgba(255,255,255,0.4);
+    letter-spacing: 0.04em;
+  }
+
+  .sources-note {
+    font-size: 11px;
+    color: rgba(255,255,255,0.35);
+    margin-top: 4px;
+  }
+  .sources-note a {
+    color: rgba(74,158,255,0.85);
+    text-decoration: none;
+  }
+  .sources-note a:hover { text-decoration: underline; }
+
+  .legend {
+    display: flex;
+    gap: 20px;
+    align-items: center;
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    color: rgba(255,255,255,0.6);
+  }
+
+  .legend-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    border: 2px solid;
+  }
+
+  .legend-dot.pub { border-color: #4a9eff; background: rgba(74,158,255,0.2); }
+  .legend-dot.prv { border-color: #f0a500; background: rgba(240,165,0,0.2); }
+
+  .count-badge {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 20px;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.1);
+    color: rgba(255,255,255,0.5);
+  }
+
+  #map {
+    flex: 1;
+    width: 100%;
+    position: relative;
+  }
+
+  .map-type-selector {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .map-type-selector span {
+    font-size: 11px;
+    color: rgba(255,255,255,0.4);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-right: 4px;
+  }
+
+  .map-type-btn {
+    padding: 5px 10px;
+    font-size: 11px;
+    font-family: 'IBM Plex Sans', sans-serif;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 6px;
+    color: rgba(255,255,255,0.7);
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s, color 0.15s;
+  }
+
+  .map-type-btn:hover {
+    background: rgba(255,255,255,0.1);
+    color: rgba(255,255,255,0.9);
+  }
+
+  .map-type-btn.active {
+    background: rgba(74,158,255,0.2);
+    border-color: rgba(74,158,255,0.4);
+    color: #4a9eff;
+  }
+
+  /* Info panel */
+  #info-panel {
+    position: fixed;
+    top: 70px;
+    right: 20px;
+    width: 300px;
+    background: rgba(10,14,26,0.97);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 12px;
+    padding: 20px;
+    z-index: 100;
+    opacity: 0;
+    transform: translateX(20px);
+    transition: opacity 0.2s, transform 0.2s;
+    pointer-events: none;
+    backdrop-filter: blur(10px);
+  }
+
+  #info-panel.visible {
+    opacity: 1;
+    transform: translateX(0);
+    pointer-events: all;
+  }
+
+  .panel-header-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 4px;
+  }
+
+  .panel-logo {
+    width: 40px;
+    height: 40px;
+    border-radius: 8px;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.1);
+    object-fit: contain;
+    padding: 4px;
+    flex-shrink: 0;
+    display: none; /* shown only when loaded */
+  }
+
+  .panel-ticker {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 22px;
+    font-weight: 600;
+    color: #fff;
+    margin-bottom: 4px;
+  }
+
+  .panel-name {
+    font-size: 13px;
+    color: rgba(255,255,255,0.5);
+    margin-bottom: 14px;
+  }
+
+  .panel-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 500;
+    margin-bottom: 14px;
+    letter-spacing: 0.04em;
+  }
+
+  .panel-badge.pub {
+    background: rgba(74,158,255,0.12);
+    border: 1px solid rgba(74,158,255,0.3);
+    color: #4a9eff;
+  }
+
+  .panel-badge.prv {
+    background: rgba(240,165,0,0.12);
+    border: 1px solid rgba(240,165,0,0.3);
+    color: #f0a500;
+  }
+
+  .panel-valuation {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 28px;
+    font-weight: 600;
+    color: #fff;
+    line-height: 1;
+  }
+
+  .panel-val-label {
+    font-size: 11px;
+    color: rgba(255,255,255,0.3);
+    margin-bottom: 14px;
+    margin-top: 4px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+
+  .panel-divider {
+    height: 1px;
+    background: rgba(255,255,255,0.08);
+    margin: 14px 0;
+  }
+
+  .panel-desc {
+    font-size: 13px;
+    color: rgba(255,255,255,0.55);
+    line-height: 1.6;
+  }
+
+  .panel-location {
+    font-size: 14px;
+    color: rgba(255,255,255,0.85);
+    margin-top: 12px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  #info-panel {
+    overflow-y: auto;
+    max-height: calc(100vh - 90px);
+  }
+
+  .panel-section-label {
+    font-size: 10px;
+    color: rgba(255,255,255,0.3);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-bottom: 6px;
+  }
+
+  .panel-founders-text {
+    font-size: 12px;
+    color: rgba(255,255,255,0.6);
+    line-height: 1.5;
+    margin-bottom: 0;
+  }
+
+  .panel-founders-text a {
+    color: rgba(255,255,255,0.75);
+    text-decoration: none;
+    border-bottom: 1px solid rgba(255,255,255,0.25);
+    transition: color 0.15s, border-color 0.15s;
+  }
+
+  .panel-founders-text a:hover {
+    color: #4a9eff;
+    border-bottom-color: #4a9eff;
+  }
+
+  .panel-team-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 10px;
+    margin-bottom: 7px;
+  }
+
+  .panel-team-role {
+    font-size: 10px;
+    color: rgba(255,255,255,0.32);
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    flex-shrink: 0;
+  }
+
+  .panel-team-name {
+    font-size: 13px;
+    color: rgba(255,255,255,0.88);
+    text-align: right;
+  }
+
+  .panel-team-name a {
+    color: rgba(255,255,255,0.88);
+    text-decoration: none;
+    border-bottom: 1px solid rgba(255,255,255,0.2);
+    transition: color 0.15s, border-color 0.15s;
+  }
+
+  .panel-team-name a:hover {
+    color: #4a9eff;
+    border-bottom-color: #4a9eff;
+  }
+
+  .panel-website {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 12px;
+    font-family: 'IBM Plex Mono', monospace;
+    color: #4a9eff;
+    text-decoration: none;
+    margin-top: 4px;
+    opacity: 0.85;
+  }
+
+  .panel-website:hover { opacity: 1; text-decoration: underline; }
+
+  #close-panel {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    width: 24px;
+    height: 24px;
+    background: rgba(255,255,255,0.06);
+    border: none;
+    border-radius: 50%;
+    color: rgba(255,255,255,0.4);
+    cursor: pointer;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.15s;
+  }
+
+  #close-panel:hover { background: rgba(255,255,255,0.12); }
+
+  /* ── Search bar ─────────────────────────────────────────────────────── */
+  .search-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+
+  #search-input {
+    width: 220px;
+    padding: 6px 12px 6px 34px;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 8px;
+    color: #e8eaf0;
+    font-family: 'IBM Plex Sans', sans-serif;
+    font-size: 12px;
+    outline: none;
+    transition: border-color 0.2s, background 0.2s, width 0.25s;
+  }
+
+  #search-input::placeholder { color: rgba(255,255,255,0.3); }
+
+  #search-input:focus {
+    border-color: rgba(74,158,255,0.5);
+    background: rgba(74,158,255,0.07);
+    width: 260px;
+  }
+
+  .search-icon {
+    position: absolute;
+    left: 10px;
+    pointer-events: none;
+    color: rgba(255,255,255,0.3);
+    font-size: 13px;
+    line-height: 1;
+  }
+
+  #search-clear {
+    position: absolute;
+    right: 8px;
+    background: none;
+    border: none;
+    color: rgba(255,255,255,0.3);
+    cursor: pointer;
+    font-size: 14px;
+    display: none;
+    padding: 0;
+    line-height: 1;
+  }
+
+  #search-clear:hover { color: rgba(255,255,255,0.7); }
+
+  #search-dropdown {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    right: 0;
+    min-width: 300px;
+    background: rgba(10,14,26,0.98);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 10px;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+    backdrop-filter: blur(12px);
+    z-index: 1000;
+    overflow: hidden;
+    display: none;
+    max-height: 340px;
+    overflow-y: auto;
+  }
+
+  .search-result {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 14px;
+    cursor: pointer;
+    transition: background 0.12s;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+  }
+
+  .search-result:last-child { border-bottom: none; }
+
+  .search-result:hover,
+  .search-result.active {
+    background: rgba(74,158,255,0.1);
+  }
+
+  .sr-ticker {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 6px;
+    border-radius: 4px;
+    flex-shrink: 0;
+    min-width: 56px;
+    text-align: center;
+  }
+
+  .sr-ticker.pub { background: rgba(74,158,255,0.15); color: #4a9eff; border: 1px solid rgba(74,158,255,0.3); }
+  .sr-ticker.prv { background: rgba(240,165,0,0.15); color: #f0a500; border: 1px solid rgba(240,165,0,0.3); }
+
+  .sr-info { flex: 1; min-width: 0; }
+
+  .sr-name {
+    font-size: 13px;
+    color: rgba(255,255,255,0.9);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .sr-meta {
+    font-size: 11px;
+    color: rgba(255,255,255,0.35);
+    margin-top: 1px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .sr-val {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: rgba(255,255,255,0.45);
+    flex-shrink: 0;
+  }
+
+  .search-no-results {
+    padding: 16px 14px;
+    font-size: 12px;
+    color: rgba(255,255,255,0.3);
+    text-align: center;
+  }
+
+  /* ── Panel handle (mobile drag hint) ─────────────────────────────────── */
+  .panel-handle {
+    display: none;
+    width: 36px;
+    height: 4px;
+    background: rgba(255,255,255,0.18);
+    border-radius: 2px;
+    margin: 0 auto 14px;
+  }
+
+  /* ── Mobile responsive ─────────────────────────────────────────────────── */
+  @media (max-width: 680px) {
+    header {
+      flex-wrap: wrap;
+      padding: 10px 14px;
+      gap: 6px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .header-left {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .subtitle, .sources-note { display: none; }
+
+    .search-wrap {
+      order: 3;
+      flex: 0 0 100%;
+      width: 100%;
+    }
+
+    #search-input {
+      width: 100% !important;
+      font-size: 14px; /* prevents iOS auto-zoom */
+    }
+
+    #search-input:focus { width: 100% !important; }
+
+    #search-dropdown {
+      left: 0;
+      right: 0;
+      min-width: unset;
+      max-height: 50vh;
+    }
+
+    .map-type-selector { display: none; }
+
+    .legend { gap: 10px; }
+
+    .legend-item { font-size: 11px; }
+
+    .count-badge { display: none; }
+
+    /* Info panel → bottom sheet */
+    #info-panel {
+      top: auto;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      width: 100%;
+      max-width: 100%;
+      border-radius: 18px 18px 0 0;
+      max-height: 72vh;
+      transform: translateY(100%);
+      padding: 0 20px 24px;
+    }
+
+    #info-panel.visible {
+      transform: translateY(0);
+    }
+
+    .panel-handle {
+      display: block;
+      padding-top: 14px;
+      margin-bottom: 14px;
+    }
+
+    #close-panel {
+      top: 18px;
+      right: 16px;
+    }
+
+    /* API banner stacks on mobile */
+    #api-banner {
+      flex-wrap: wrap;
+      gap: 4px;
+      font-size: 11px;
+      padding: 8px 14px;
+    }
+
+    #api-banner button { margin-left: 0; }
+  }
+
+  /* API key banner */
+  #api-banner {
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    background: #1a1200;
+    border-top: 1px solid rgba(240,165,0,0.3);
+    padding: 10px 24px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    z-index: 200;
+    font-size: 13px;
+  }
+
+  #api-banner span { color: rgba(255,255,255,0.5); }
+  #api-banner code {
+    font-family: 'IBM Plex Mono', monospace;
+    background: rgba(255,255,255,0.08);
+    padding: 2px 8px;
+    border-radius: 4px;
+    color: #f0a500;
+    font-size: 12px;
+  }
+
+  #api-banner button {
+    margin-left: auto;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.1);
+    color: rgba(255,255,255,0.4);
+    padding: 4px 12px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 12px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-left">
+    <div class="logo">GLOBAL<span>CAP</span></div>
+    <div class="subtitle">World's 100 most valuable companies · 2026</div>
+    <div class="sources-note">Public: <a href="https://en.wikipedia.org/wiki/List_of_public_corporations_by_market_capitalization" target="_blank" rel="noopener">Wikipedia</a> (market cap, Q4 2025). Private: <a href="https://www.cbinsights.com/research/50-most-valuable-private-companies" target="_blank" rel="noopener">CB Insights</a> (2025).</div>
+  </div>
+  <div class="search-wrap" id="search-wrap">
+    <span class="search-icon">⌕</span>
+    <input
+      type="text"
+      id="search-input"
+      placeholder="Search companies…"
+      autocomplete="off"
+      spellcheck="false"
+      aria-label="Search companies"
+    />
+    <button id="search-clear" title="Clear search">✕</button>
+    <div id="search-dropdown" role="listbox" aria-label="Search results"></div>
+  </div>
+  <div class="map-type-selector">
+    <span>Map</span>
+    <button type="button" class="map-type-btn active" data-maptype="roadmap">Roadmap</button>
+    <button type="button" class="map-type-btn" data-maptype="satellite">Satellite</button>
+    <button type="button" class="map-type-btn" data-maptype="hybrid">Hybrid</button>
+    <button type="button" class="map-type-btn" data-maptype="terrain">Terrain</button>
+  </div>
+  <div class="legend">
+    <div class="legend-item">
+      <div class="legend-dot pub"></div>
+      Public (50)
+    </div>
+    <div class="legend-item">
+      <div class="legend-dot prv"></div>
+      Private (50)
+    </div>
+    <div class="count-badge">Click any pin for details</div>
+  </div>
+</header>
+
+<div id="map"></div>
+
+<div id="info-panel">
+  <div class="panel-handle"></div>
+  <button id="close-panel" onclick="closePanel()">✕</button>
+  <div class="panel-header-row">
+    <img id="p-logo" class="panel-logo" alt="" />
+    <div>
+      <div class="panel-ticker" id="p-ticker"></div>
+      <div class="panel-name" id="p-name"></div>
+    </div>
+  </div>
+  <div class="panel-badge" id="p-badge"></div>
+  <div class="panel-valuation" id="p-val"></div>
+  <div class="panel-val-label">Estimated Valuation</div>
+  <div class="panel-divider"></div>
+  <div class="panel-desc" id="p-desc"></div>
+  <div class="panel-location" id="p-loc">📍 <span id="p-loc-text"></span></div>
+  <div class="panel-divider"></div>
+  <div class="panel-section-label">Founders</div>
+  <div class="panel-founders-text" id="p-founders"></div>
+  <div class="panel-divider"></div>
+  <div class="panel-section-label">Leadership</div>
+  <div id="p-team"></div>
+  <a id="p-web" class="panel-website" href="" target="_blank" rel="noopener"><span id="p-web-text"></span></a>
+</div>
+
+
+
+<script>
+const companies = [
+  {ticker:"NVDA", name:"NVIDIA", type:"pub", rank:1, val:"$4.8T", lat:37.3706, lng:-121.9672, loc:"Santa Clara, CA", web:"nvidia.com", founders:"Jensen Huang, Chris Malachowsky, Curtis Priem (1993)", foundersX:{"Jensen Huang":"jensenhuang"}, team:[{role:"CEO",name:"Jensen Huang"},{role:"CTO",name:"Michael Kagan",x:"michaelkagan_nvidia"},{role:"CFO",name:"Colette Kress",x:"ckress1"},{role:"Chief Scientist",name:"Bill Dally"}], desc:"World's most valuable company. AI chips powering data centers and autonomous systems globally."},
+  {ticker:"AAPL", name:"Apple", type:"pub", rank:2, val:"$3.8T", lat:37.3346, lng:-122.009, loc:"Cupertino, CA", web:"apple.com", founders:"Steve Jobs, Steve Wozniak, Ronald Wayne (1976)", team:[{role:"CEO",name:"Tim Cook",x:"tim_cook"},{role:"Chief Engineer",name:"Craig Federighi",x:"cdfederighi"},{role:"COO",name:"Jeff Williams"},{role:"CFO",name:"Kevan Parekh",x:"KevanParekh"}], desc:"iPhone, Mac, Services. The world's most iconic consumer tech brand."},
+  {ticker:"GOOGL", name:"Alphabet", type:"pub", rank:3, val:"$3.7T", lat:37.4224, lng:-122.0842, loc:"Mountain View, CA", web:"abc.xyz", founders:"Larry Page, Sergey Brin (1998)", team:[{role:"CEO",name:"Sundar Pichai",x:"sundarpichai"},{role:"Chief AI Architect",name:"Koray Kavukcuoglu",x:"korayk"},{role:"President",name:"Ruth Porat",x:"ruthporat"},{role:"CFO",name:"Anat Ashkenazi",x:"anatashkenazi"}], desc:"Google's parent. Search, YouTube, Cloud, Waymo, DeepMind."},
+  {ticker:"MSFT", name:"Microsoft", type:"pub", rank:4, val:"$3.0T", lat:47.6458, lng:-122.132, loc:"Redmond, WA", web:"microsoft.com", founders:"Bill Gates, Paul Allen (1975)", team:[{role:"CEO",name:"Satya Nadella",x:"satyanadella"},{role:"President",name:"Brad Smith",x:"bradsmi"},{role:"CTO",name:"Kevin Scott",x:"kevinscott"},{role:"CFO",name:"Amy Hood",x:"amyhood_msft"}], desc:"Azure cloud, Office 365, Copilot. The original tech giant reborn in the AI era."},
+  {ticker:"AMZN", name:"Amazon", type:"pub", rank:5, val:"$2.3T", lat:47.6228, lng:-122.3368, loc:"Seattle, WA", web:"amazon.com", founders:"Jeff Bezos (1994)", team:[{role:"CEO",name:"Andy Jassy",x:"ajassy"},{role:"CTO",name:"Werner Vogels",x:"Werner"},{role:"CFO",name:"Brian Olsavsky",x:"brianolsavsky"}], desc:"AWS cloud + e-commerce empire. Powers a huge share of the internet."},
+  {ticker:"META", name:"Meta", type:"pub", rank:6, val:"$1.6T", lat:37.485, lng:-122.1483, loc:"Menlo Park, CA", web:"meta.com", founders:"Mark Zuckerberg, Eduardo Saverin, Dustin Moskovitz, Chris Hughes, Andrew McCollum (2004)", foundersX:{"Mark Zuckerberg":"finkd"}, team:[{role:"CEO",name:"Mark Zuckerberg",x:"finkd"},{role:"CTO",name:"Andrew Bosworth",x:"boztank"},{role:"CFO",name:"Susan Li",x:"susanli_ny"}], desc:"Facebook, Instagram, WhatsApp. Betting heavily on AI and the metaverse."},
+  {ticker:"AVGO", name:"Broadcom", type:"pub", rank:7, val:"$950B", lat:37.4005, lng:-121.9295, loc:"San Jose, CA", web:"broadcom.com", founders:"Henry Samueli, Henry Nicholas (original Broadcom, 1991)", team:[{role:"CEO",name:"Hock Tan",x:"ceoofbroadcom"},{role:"CTO",name:"Henry Samueli"},{role:"President",name:"Charlie Kawwas",x:"charliekawwas"},{role:"CFO",name:"Kirsten Spears",x:"kirstenspears"}], desc:"Custom AI chips for Google & Meta. Emerging challenger to NVIDIA."},
+  {ticker:"TSLA", name:"Tesla", type:"pub", rank:8, val:"$1.1T", lat:30.2248, lng:-97.6195, loc:"Austin, TX", web:"tesla.com", founders:"Martin Eberhard, Marc Tarpenning, Elon Musk, JB Straubel, Ian Wright (2003)", foundersX:{"Elon Musk":"elonmusk"}, team:[{role:"CEO",name:"Elon Musk",x:"elonmusk"},{role:"Chief Engineer",name:"Elon Musk",x:"elonmusk"},{role:"CFO",name:"Vaibhav Taneja",x:"vaibhav_taneja"}], desc:"EV leader pivoting to robotics. Optimus humanoid robot now in production."},
+  {ticker:"TSM", name:"TSMC", type:"pub", rank:9, val:"$2.0T", lat:24.7752, lng:120.9902, loc:"Hsinchu, Taiwan", web:"tsmc.com", founders:"Morris Chang (1987)", team:[{role:"CEO",name:"C.C. Wei",x:"ccwei_tsmc"},{role:"Chief Engineer",name:"Y.J. Mii",x:"yjmiitsmc"},{role:"CFO",name:"Wendell Huang"}], desc:"World's #1 chip foundry. Makes chips for Apple, NVIDIA, AMD, and others."},
+  {ticker:"BRK.B", name:"Berkshire Hathaway", type:"pub", rank:10, val:"$1.0T", lat:41.2575, lng:-95.9658, loc:"Omaha, NE", web:"berkshirehathaway.com", founders:"Warren Buffett took control in 1965 (original textile co. est. 1839)", team:[{role:"CEO",name:"Warren Buffett",x:"WarrenBuffett"},{role:"CFO",name:"Marc Hamburg"}], desc:"Warren Buffett's conglomerate. Insurance, railroads, and blue-chip investments."},
+  {ticker:"2222.SR", name:"Saudi Aramco", type:"pub", rank:11, val:"$1.7T", lat:26.3843, lng:50.1676, loc:"Dhahran, Saudi Arabia", web:"aramco.com", founders:"State-owned (nationalized 1980)", team:[{role:"CEO",name:"Amin H. Nasser"},{role:"CFO",name:"Ziad Al-Murshed"}], desc:"World's largest oil company. One of the world's largest by market cap."},
+  {ticker:"WMT", name:"Walmart", type:"pub", rank:12, val:"$800B", lat:36.3637, lng:-94.1921, loc:"Bentonville, AR", web:"walmart.com", founders:"Sam Walton (1962)", team:[{role:"CEO",name:"Doug McMillon",x:"dougmcmillon"},{role:"CFO",name:"John David Rainey",x:"jdrainey"}], desc:"World's largest retailer and largest private employer."},
+  {ticker:"ASML", name:"ASML", type:"pub", rank:13, val:"$750B", lat:51.4045, lng:5.417, loc:"Veldhoven, Netherlands", web:"asml.com", founders:"Joint venture of ASM International & Philips (1984)", team:[{role:"CEO",name:"Christophe Fouquet",x:"ChristopheFouquet"},{role:"CTO",name:"Frits van Hout",x:"fritsvanhout"},{role:"CFO",name:"Roger Dassen",x:"rogerdassen"}], desc:"Only maker of EUV lithography machines — used to etch nanoscale circuit patterns onto silicon wafers, enabling the production of the world's most advanced chips (3nm, 2nm). Without ASML, TSMC, Samsung, and Intel cannot manufacture cutting-edge semiconductors. Europe's most critical tech company."},
+  {ticker:"JPM", name:"JPMorgan Chase", type:"pub", rank:14, val:"$740B", lat:40.7559, lng:-73.9756, loc:"New York, NY", web:"jpmorganchase.com", founders:"Merged history dating to 1799", team:[{role:"CEO",name:"Jamie Dimon",x:"jpmorgan"},{role:"President",name:"Daniel Pinto",x:"DanielPintoJPM"},{role:"CFO",name:"Jeremy Barnum",x:"JeremyBarnum"}], desc:"Largest US bank by assets. Wall Street's dominant financial powerhouse."},
+  {ticker:"LLY", name:"Eli Lilly", type:"pub", rank:15, val:"$700B", lat:39.756, lng:-86.1537, loc:"Indianapolis, IN", web:"lilly.com", founders:"Eli Lilly (1876)", team:[{role:"CEO",name:"David Ricks"},{role:"Chief Scientific Officer",name:"Daniel Skovronsky"},{role:"CFO",name:"Lucas Montarce"}], desc:"Pharma giant behind blockbuster weight-loss drugs Mounjaro and Zepbound."},
+  {ticker:"V", name:"Visa", type:"pub", rank:16, val:"$640B", lat:37.7933, lng:-122.3944, loc:"San Francisco, CA", web:"visa.com", founders:"Dee Hock / BankAmericard (1958)", team:[{role:"CEO",name:"Ryan McInerney",x:"Visa"},{role:"CFO",name:"Chris Suh",x:"Visa"}], desc:"Global payments network processing trillions in transactions annually."},
+  {ticker:"TCEHY", name:"Tencent", type:"pub", rank:17, val:"$550B", lat:22.5404, lng:113.9344, loc:"Shenzhen, China", web:"tencent.com", founders:"Pony Ma, Zhang Zhidong, Xu Chenye, Chen Yidan, Zeng Liqing (1998)", team:[{role:"CEO",name:"Pony Ma"},{role:"President",name:"Martin Lau"}], desc:"WeChat, gaming, digital services. China's largest tech firm."},
+  {ticker:"XOM", name:"ExxonMobil", type:"pub", rank:18, val:"$500B", lat:30.1033, lng:-95.4463, loc:"Spring, TX", web:"exxonmobil.com", founders:"John D. Rockefeller (Standard Oil 1870; ExxonMobil formed 1999)", team:[{role:"CEO",name:"Darren Woods"},{role:"CFO",name:"Kathryn Mikells"}], desc:"America's largest oil and gas company by market capitalization."},
+  {ticker:"SSNLF", name:"Samsung", type:"pub", rank:19, val:"$370B", lat:37.2558, lng:127.0511, loc:"Suwon, South Korea", web:"samsung.com", founders:"Lee Byung-chul (Samsung Group 1938; Samsung Electronics 1969)", team:[{role:"CEO",name:"Jong-Hee Han"},{role:"CTO",name:"Yoon Jang-hyun"}], desc:"Consumer electronics giant and world's top memory chip manufacturer."},
+  {ticker:"JNJ", name:"Johnson & Johnson", type:"pub", rank:20, val:"$390B", lat:40.498, lng:-74.4431, loc:"New Brunswick, NJ", web:"jnj.com", founders:"Robert Wood Johnson I, James Wood Johnson, Edward Mead Johnson (1886)", team:[{role:"CEO",name:"Joaquin Duato"},{role:"CFO",name:"Joseph Wolk"},{role:"Chief Scientific Officer",name:"William Hait"}], desc:"Global healthcare conglomerate. Pharma, MedTech, and consumer health."},
+  {ticker:"SPACX", name:"SpaceX", type:"prv", rank:1, val:"$1.0T", lat:33.9208, lng:-118.328, loc:"Hawthorne, CA", web:"spacex.com", founders:"Elon Musk (2002)", foundersX:{"Elon Musk":"elonmusk"}, team:[{role:"CEO",name:"Elon Musk",x:"elonmusk"},{role:"Chief Engineer",name:"Elon Musk",x:"elonmusk"},{role:"President & COO",name:"Gwynne Shotwell",x:"Gwynne_Shotwell"},{role:"CFO",name:"Bret Johnsen",x:"bretjohnsen"}], desc:"World's most valuable private company. Rockets, Starlink internet, and crewed Mars missions."},
+  {ticker:"OPAI", name:"OpenAI", type:"prv", rank:2, val:"$730B", lat:37.7712, lng:-122.3878, loc:"Mission Bay, San Francisco, CA", web:"openai.com", founders:"Sam Altman, Greg Brockman, Ilya Sutskever, Elon Musk, Wojciech Zaremba, John Schulman (2015)", foundersX:{"Sam Altman":"sama","Greg Brockman":"gdb","Ilya Sutskever":"ilyasut"}, team:[{role:"CEO",name:"Sam Altman",x:"sama"},{role:"President",name:"Greg Brockman",x:"gdb"},{role:"Chief Engineer",name:"Mark Chen",x:"markchen_ai"},{role:"COO",name:"Brad Lightcap",x:"lightcap"},{role:"CFO",name:"Sarah Friar",x:"sarahfriar"}], desc:"Maker of ChatGPT & GPT-4. The company that launched the generative AI era. HQ at 1455 Third Street, Mission Bay. Note: no CTO since Mira Murati's departure in Sept 2024."},
+  {ticker:"USDT", name:"Tether", type:"prv", rank:3, val:"$500B", lat:13.6929, lng:-89.2182, loc:"San Salvador, El Salvador", web:"tether.to", founders:"Brock Pierce, Reeve Collins, Craig Sellars (2014)", foundersX:{"Brock Pierce":"brockpierce"}, team:[{role:"CEO",name:"Paolo Ardoino",x:"paoloardoino"},{role:"CFO",name:"Simon McWilliams"}], desc:"World's largest stablecoin issuer. Incorporated in El Salvador."},
+  {ticker:"BDNC", name:"ByteDance", type:"prv", rank:4, val:"$480B", lat:39.9817, lng:116.3074, loc:"Beijing, China", web:"bytedance.com", founders:"Zhang Yiming, Liang Rubo (2012)", team:[{role:"CEO",name:"Liang Rubo"},{role:"Chief Engineer",name:"Zhu Wenjia"},{role:"Founder",name:"Zhang Yiming"}], desc:"Parent of TikTok & Douyin. Generates more revenue than Meta while staying private."},
+  {ticker:"ANTH", name:"Anthropic", type:"prv", rank:5, val:"$380B", lat:37.79, lng:-122.401, loc:"San Francisco, CA", web:"anthropic.com", founders:"Dario Amodei, Daniela Amodei, Tom Brown, Chris Olah, Sam McCandlish, Jack Clark, Jared Kaplan (2021)", foundersX:{"Dario Amodei":"darioamodei"}, team:[{role:"CEO",name:"Dario Amodei",x:"darioamodei"},{role:"President",name:"Daniela Amodei",x:"DanielaAmodei"},{role:"CTO",name:"Rahul Patil",x:"rahulpatil"},{role:"CFO",name:"Krishna Rao",x:"krishnarao"}], desc:"Maker of Claude AI. Safety-focused AI lab, one of the fastest-growing private companies ever."},
+  {ticker:"XAI", name:"xAI", type:"prv", rank:6, val:"$250B", lat:37.4008, lng:-122.1399, loc:"Palo Alto, CA", web:"x.ai", founders:"Elon Musk, Igor Babuschkin, Greg Yang + others (2023)", foundersX:{"Elon Musk":"elonmusk"}, team:[{role:"CEO",name:"Elon Musk",x:"elonmusk"},{role:"Chief Engineer",name:"Igor Babuschkin",x:"ibabuschkin"},{role:"CFO",name:"Anthony Armstrong",x:"AnthonyArmstrong"}], desc:"Elon Musk's AI lab. Maker of Grok. Also owns X (formerly Twitter). Primary HQ at 1450 Page Mill Rd, Palo Alto. Also maintains an SF office at OpenAI's old 3180 18th St building. Trains on Colossus supercluster in Memphis, TN."},
+  {ticker:"STRP", name:"Stripe", type:"prv", rank:7, val:"$159B", lat:37.6624, lng:-122.3837, loc:"South San Francisco, CA", web:"stripe.com", founders:"Patrick Collison, John Collison (2010)", foundersX:{"Patrick Collison":"patrickc","John Collison":"collison"}, team:[{role:"CEO",name:"Patrick Collison",x:"patrickc"},{role:"President",name:"John Collison",x:"collison"},{role:"CFO",name:"Steffan Tomlinson",x:"steffantomlinson"}], desc:"Global payments infrastructure powering millions of internet businesses worldwide."},
+  {ticker:"DBRK", name:"Databricks", type:"prv", rank:8, val:"$134B", lat:37.7912, lng:-122.3936, loc:"San Francisco, CA", web:"databricks.com", founders:"Ali Ghodsi, Matei Zaharia, Ion Stoica + 4 UC Berkeley researchers (2013)", foundersX:{"Ali Ghodsi":"alighodsi","Matei Zaharia":"matei_zaharia"}, team:[{role:"CEO",name:"Ali Ghodsi",x:"alighodsi"},{role:"CTO",name:"Matei Zaharia",x:"matei_zaharia"},{role:"CFO",name:"Dave Conte",x:"daveconte"}], desc:"AI and data analytics platform. Recently surpassed Snowflake in private valuation."},
+  {ticker:"WYMO", name:"Waymo", type:"prv", rank:9, val:"$126B", lat:37.3952, lng:-122.0497, loc:"Mountain View, CA", web:"waymo.com", founders:"Spun out of Google's self-driving project (2016)", team:[{role:"co-CEO",name:"Tekedra Mawakana",x:"tekemawakana"},{role:"co-CEO",name:"Dmitri Dolgov",x:"dmitridolgov"},{role:"Chief Engineer",name:"Dmitri Dolgov",x:"dmitridolgov"},{role:"CFO",name:"Steve Fieler",x:"stevefieler"}], desc:"Alphabet's autonomous vehicle unit. Operates commercial robotaxi fleets across US cities."},
+  {ticker:"ANTG", name:"Ant Group", type:"prv", rank:10, val:"$79B", lat:30.2741, lng:120.1551, loc:"Hangzhou, China", web:"antgroup.com", founders:"Jack Ma / Alibaba (2014)", team:[{role:"CEO",name:"Cyril Han Xinyi"},{role:"CFO",name:"Liu Zheng"}], desc:"Alipay parent. China's largest fintech firm. Once targeted the world's biggest-ever IPO."},
+  {ticker:"RVLT", name:"Revolut", type:"prv", rank:11, val:"$75B", lat:51.5045, lng:-0.0201, loc:"London, UK", web:"revolut.com", founders:"Nikolay Storonsky, Vlad Yatsenko (2015)", foundersX:{"Nikolay Storonsky":"NStoronsky"}, team:[{role:"CEO",name:"Nikolay Storonsky",x:"NStoronsky"},{role:"CTO & Co-Founder",name:"Vlad Yatsenko",x:"vladyslav_y"},{role:"CFO",name:"Vincent Alcaix",x:"vincentalcaix"}], desc:"Europe's most valuable neobank. 50M+ customers across 38 countries."},
+  {ticker:"CANV", name:"Canva", type:"prv", rank:12, val:"$65B", lat:-33.8854, lng:151.2114, loc:"Sydney, Australia", web:"canva.com", founders:"Melanie Perkins, Cliff Obrecht, Cameron Adams (2012)", foundersX:{"Melanie Perkins":"melanieperkins","Cliff Obrecht":"cliffobrecht"}, team:[{role:"CEO",name:"Melanie Perkins",x:"melanieperkins"},{role:"CTO",name:"Brendan Humphreys",x:"brendanhumphreys"},{role:"COO",name:"Cliff Obrecht",x:"cliffobrecht"},{role:"Chief Product Officer",name:"Cameron Adams",x:"cameronadams"}], desc:"Design platform used by 200M+ people globally. Australia's most valuable startup."},
+  {ticker:"BNCE", name:"Binance", type:"prv", rank:13, val:"$62B", lat:25.2048, lng:55.2708, loc:"Dubai, UAE", web:"binance.com", founders:"Changpeng Zhao (CZ), Yi He (2017)", foundersX:{"Changpeng Zhao":"cz_binance","Yi He":"heyibinance"}, team:[{role:"co-CEO",name:"Richard Teng",x:"_RichardTeng"},{role:"co-CEO",name:"Yi He",x:"heyibinance"},{role:"Founder",name:"Changpeng Zhao (CZ)",x:"cz_binance"}], desc:"World's largest crypto exchange by volume. Relocated to Dubai amid regulatory scrutiny. Yi He (co-founder) joined Richard Teng as co-CEO in Dec 2025 after CZ's presidential pardon."},
+  {ticker:"CRGL", name:"Cargill", type:"prv", rank:14, val:"$62B", lat:44.9522, lng:-93.4765, loc:"Wayzata, MN", web:"cargill.com", founders:"W.W. Cargill (1865)", team:[{role:"CEO",name:"Brian Sikes"}], desc:"World's largest private company by revenue ($154B). Agriculture & food commodities giant."},
+  {ticker:"SHEI", name:"SHEIN", type:"prv", rank:15, val:"$45B", lat:1.3521, lng:103.8198, loc:"Singapore", web:"shein.com", founders:"Chris Xu / Xu Yangtian (2008)", team:[{role:"CEO",name:"Chris Xu"},{role:"CTO",name:"Xu Hao"},{role:"CFO",name:"Leigh Gui"}], desc:"Ultra-fast fashion giant. Grew from China, re-headquartered in Singapore."},
+  {ticker:"FGAI", name:"Figure AI", type:"prv", rank:16, val:"$40B", lat:37.4146, lng:-121.9509, loc:"San Jose, CA", web:"figure.ai", founders:"Brett Adcock (2022)", foundersX:{"Brett Adcock":"brettadcock"}, team:[{role:"CEO",name:"Brett Adcock",x:"brettadcock"},{role:"Chief Engineer",name:"Brett Adcock",x:"brettadcock"}], desc:"Humanoid robot startup. Figure 02 robots deployed on BMW factory floors."},
+  {ticker:"YMTC", name:"YMTC", type:"prv", rank:17, val:"$37B", lat:30.5928, lng:114.3055, loc:"Wuhan, China", web:"ymtc.com", founders:"State-backed, Wuhan New Memory Technology (2016)", team:[{role:"CEO",name:"Mark Chen"}], desc:"China's largest memory chip maker. US-sanctioned but expanding rapidly domestically."},
+  {ticker:"SSAI", name:"SSI", type:"prv", rank:18, val:"$32B", lat:37.444, lng:-122.143, loc:"Palo Alto, CA", web:"ssi.inc", founders:"Ilya Sutskever, Daniel Gross, Daniel Levy (2023)", foundersX:{"Ilya Sutskever":"ilyasut","Daniel Gross":"danielgross","Daniel Levy":"daniellevy"}, team:[{role:"Co-Founder",name:"Ilya Sutskever",x:"ilyasut"},{role:"Chief Engineer",name:"Ilya Sutskever",x:"ilyasut"},{role:"President",name:"Daniel Levy",x:"daniellevy"},{role:"Co-Founder",name:"Daniel Gross",x:"danielgross"}], desc:"Safe Superintelligence by Ilya Sutskever (ex-OpenAI). One of the most watched AI labs. No traditional CEO/CTO structure — co-founders lead the company collectively."},
+  {ticker:"RAMP", name:"Ramp", type:"prv", rank:19, val:"$32B", lat:40.7419, lng:-73.9909, loc:"New York, NY", web:"ramp.com", founders:"Eric Glyman, Karim Atiyeh, Gene Lee (2019)", foundersX:{"Eric Glyman":"ericglyman","Karim Atiyeh":"karimatiyeh"}, team:[{role:"CEO",name:"Eric Glyman",x:"ericglyman"},{role:"CTO",name:"Karim Atiyeh",x:"karimatiyeh"}], desc:"Corporate spend management platform. Considered the fastest-growing SaaS company ever."},
+  {ticker:"EPIC", name:"Epic Games", type:"prv", rank:20, val:"$32B", lat:35.7563, lng:-78.7338, loc:"Cary, NC", web:"epicgames.com", founders:"Tim Sweeney (1991)", foundersX:{"Tim Sweeney":"TimSweeneyEpic"}, team:[{role:"CEO & Founder",name:"Tim Sweeney",x:"TimSweeneyEpic"},{role:"CTO",name:"Kim Libreri",x:"kimlibreri"}], desc:"Fortnite maker & Unreal Engine creator. Massive gaming and metaverse platform."},
+  {ticker:"UNH", name:"UnitedHealth Group", type:"pub", rank:21, val:"$360B", lat:44.9778, lng:-93.2650, loc:"Minnetonka, MN", web:"unitedhealthgroup.com", founders:"Richard Burke, others (1977)", team:[{role:"CEO",name:"Brian Thompson"},{role:"President",name:"Dirk McMahon"},{role:"CFO",name:"John Rex"}], desc:"Largest health insurer in the US. Operates Optum and UnitedHealthcare. Major employer and healthcare services provider."},
+  {ticker:"MA", name:"Mastercard", type:"pub", rank:22, val:"$445B", lat:41.0770, lng:-73.7046, loc:"Purchase, NY", web:"mastercard.com", founders:"Interbank Card Association (1966); Mastercard name 1979", team:[{role:"CEO",name:"Michael Miebach"},{role:"President",name:"Michael Miebach"},{role:"CFO",name:"Sachin Mehra"}], desc:"Global payments network. Second-largest card network after Visa. Powers billions of transactions worldwide."},
+  {ticker:"COST", name:"Costco Wholesale", type:"pub", rank:23, val:"$448B", lat:47.6724, lng:-122.1182, loc:"Issaquah, WA", web:"costco.com", founders:"James Sinegal, Jeff Brotman (1983)", team:[{role:"CEO",name:"Ron Vachris"},{role:"CFO",name:"Richard Galanti"}], desc:"Membership warehouse club. One of the world's largest retailers. Known for bulk goods and member loyalty."},
+  {ticker:"PG", name:"Procter & Gamble", type:"pub", rank:24, val:"$352B", lat:39.2683, lng:-84.4158, loc:"Cincinnati, OH", web:"pg.com", founders:"William Procter, James Gamble (1837)", team:[{role:"CEO",name:"Jon Moeller"},{role:"CFO",name:"Andre Schulten"}], desc:"Consumer goods giant. Tide, Pampers, Gillette, Pantene. One of the largest advertisers in the world."},
+  {ticker:"CVX", name:"Chevron", type:"pub", rank:25, val:"$390B", lat:37.7877, lng:-122.3968, loc:"San Ramon, CA", web:"chevron.com", founders:"Pacific Coast Oil Co. (1879); Chevron name 1984", team:[{role:"CEO",name:"Mike Wirth"},{role:"CFO",name:"Pierre Breber"}], desc:"Major integrated oil and gas company. Upstream and downstream operations globally."},
+  {ticker:"ABBV", name:"AbbVie", type:"pub", rank:26, val:"$388B", lat:42.0694, lng:-87.8464, loc:"North Chicago, IL", web:"abbvie.com", founders:"Spin-off from Abbott Laboratories (2013)", team:[{role:"CEO",name:"Richard Gonzalez"},{role:"CFO",name:"Robert Michael"}], desc:"Biopharma company. Humira, Skyrizi, Rinvoq. Focus on immunology and aesthetics."},
+  {ticker:"HD", name:"Home Depot", type:"pub", rank:27, val:"$338B", lat:32.9256, lng:-84.3997, loc:"Atlanta, GA", web:"homedepot.com", founders:"Bernie Marcus, Arthur Blank (1978)", team:[{role:"CEO",name:"Ted Decker"},{role:"President",name:"Billy Bastek"},{role:"CFO",name:"Richard McPhail"}], desc:"World's largest home-improvement retailer. DIY and professional construction supplies."},
+  {ticker:"ORCL", name:"Oracle", type:"pub", rank:28, val:"$420B", lat:37.3836, lng:-121.9697, loc:"Austin, TX", web:"oracle.com", founders:"Larry Ellison, Bob Miner, Ed Oates (1977)", team:[{role:"CEO",name:"Safra Catz"},{role:"CTO",name:"Larry Ellison"},{role:"President",name:"Larry Ellison"},{role:"CFO",name:"Safra Catz"}], desc:"Enterprise software and cloud. Databases, ERP, cloud infrastructure. Major competitor to AWS and Azure."},
+  {ticker:"MRK", name:"Merck", type:"pub", rank:29, val:"$287B", lat:40.0583, lng:-74.4056, loc:"Rahway, NJ", web:"merck.com", founders:"Friedrich Jacob Merck (1668); US Merck 1891", team:[{role:"CEO",name:"Robert Davis"},{role:"President",name:"Robert Davis"},{role:"CFO",name:"Caroline Litchfield"}], desc:"Pharmaceutical giant. Keytruda (cancer), Gardasil. One of the world's largest drugmakers."},
+  {ticker:"NFLX", name:"Netflix", type:"pub", rank:30, val:"$404B", lat:37.4032, lng:-121.9694, loc:"Los Gatos, CA", web:"netflix.com", founders:"Reed Hastings, Marc Randolph (1997)", team:[{role:"CEO",name:"Ted Sarandos"},{role:"Co-CEO",name:"Greg Peters"},{role:"CFO",name:"Spencer Neumann"}], desc:"Streaming leader. 300M+ subscribers. Film and TV production. Competing with Disney+, Amazon Prime."},
+  {ticker:"FANAT", name:"Fanatics", type:"prv", rank:21, val:"$31B", lat:30.2672, lng:-81.5787, loc:"Jacksonville, FL", web:"fanatics.com", founders:"Michael Rubin (1995)", team:[{role:"CEO",name:"Michael Rubin"},{role:"CFO",name:"Glen Senk"}], desc:"Licensed sports merchandise and collectibles. Official partner of major leagues. Expanding into betting and trading cards."},
+  {ticker:"DISC", name:"Discord", type:"prv", rank:22, val:"$28B", lat:37.7645, lng:-122.4010, loc:"San Francisco, CA (444 De Haro St)", web:"discord.com", founders:"Jason Citron, Stanislav Vishnevskiy (2015)", foundersX:{"Jason Citron":"jasoncitron"}, team:[{role:"CEO",name:"Jason Citron",x:"jasoncitron"},{role:"CTO",name:"Stanislav Vishnevskiy"}], desc:"Voice, video, and text chat for gamers and communities. 200M+ monthly users. Popular with Gen Z."},
+  {ticker:"NUBK", name:"Nubank", type:"prv", rank:23, val:"$55B", lat:-23.5505, lng:-46.6333, loc:"São Paulo, Brazil", web:"nubank.com.br", founders:"David Vélez, Cristina Junqueira, Edward Wible (2013)", team:[{role:"CEO",name:"David Vélez"},{role:"CFO",name:"Guilherme Lago"}], desc:"Latin America's largest digital bank. 100M+ customers. Challenger to traditional banks in Brazil and Mexico."},
+  {ticker:"KLAR", name:"Klarna", type:"prv", rank:24, val:"$28B", lat:59.3293, lng:18.0686, loc:"Stockholm, Sweden", web:"klarna.com", founders:"Sebastian Siemiatkowski, Niklas Adalberth, Victor Jacobsson (2005)", team:[{role:"CEO",name:"Sebastian Siemiatkowski"},{role:"CFO",name:"Camilla Giesecke"}], desc:"Buy-now-pay-later and payments. 150M+ users. One of Europe's most valuable fintechs."},
+  {ticker:"CHK", name:"Checkout.com", type:"prv", rank:25, val:"$40B", lat:51.5145, lng:-0.1425, loc:"London, UK (Paddington)", web:"checkout.com", founders:"Guillaume Pousaz (2012)", team:[{role:"CEO",name:"Guillaume Pousaz"},{role:"CFO",name:"Céline Dufétel"}], desc:"Payment processing for enterprises. Stripe competitor. Powers many global e-commerce and fintech companies."},
+  {ticker:"INST", name:"Instacart", type:"prv", rank:26, val:"$13B", lat:37.7897, lng:-122.3972, loc:"San Francisco, CA (50 Beale St)", web:"instacart.com", founders:"Apoorva Mehta, Brandon Leonard, Max Mullen (2012)", team:[{role:"CEO",name:"Fidji Simo"},{role:"CFO",name:"Nick Giovanni"}], desc:"Grocery delivery and pickup. Went public in 2023; still often cited among top private-era valuations."},
+  {ticker:"PLAID", name:"Plaid", type:"prv", rank:27, val:"$13.5B", lat:37.7760, lng:-122.4075, loc:"San Francisco, CA (1098 Harrison St)", web:"plaid.com", founders:"Zach Perret, William Hockey (2013)", team:[{role:"CEO",name:"Zach Perret"},{role:"CFO",name:"Eric S. Rosenthal"}], desc:"Financial data API. Connects apps to bank accounts. Used by Venmo, Robinhood, and thousands of fintechs."},
+  {ticker:"CHIM", name:"Chime", type:"prv", rank:28, val:"$25B", lat:37.7933, lng:-122.3987, loc:"San Francisco, CA (101 California St)", web:"chime.com", founders:"Chris Britt, Ryan King (2013)", team:[{role:"CEO",name:"Chris Britt"},{role:"CTO",name:"Ryan King"},{role:"CFO",name:"Michael Linford"}], desc:"Neobank and debit card. No-fee banking for everyday consumers. One of the largest US neobanks."},
+  {ticker:"RIPP", name:"Ripple", type:"prv", rank:29, val:"$25B", lat:37.7904, lng:-122.4022, loc:"San Francisco, CA (315 Montgomery St)", web:"ripple.com", founders:"Chris Larsen, Jed McCaleb (2012)", team:[{role:"CEO",name:"Brad Garlinghouse",x:"bgarlinghouse"},{role:"President",name:"Monica Long"},{role:"CFO",name:"Kristina Campbell"}], desc:"Blockchain payments and XRP. Cross-border settlement for banks. In long-running SEC litigation."},
+  {ticker:"FLEX", name:"Flexport", type:"prv", rank:30, val:"$8B", lat:37.7862, lng:-122.4034, loc:"San Francisco, CA (731 Market St)", web:"flexport.com", founders:"Ryan Petersen (2013)", team:[{role:"CEO",name:"Ryan Petersen",x:"typesfast"},{role:"CFO",name:"Ken Seto"}], desc:"Digital freight forwarder. Manages global supply chain and logistics. Rebuilding under Petersen's return as CEO."},
+  {ticker:"ADBE", name:"Adobe", type:"pub", rank:31, val:"$268B", lat:37.3318, lng:-121.8933, loc:"San Jose, CA", web:"adobe.com", founders:"John Warnock, Charles Geschke (1982)", team:[{role:"CEO",name:"Shantanu Narayen"},{role:"CTO",name:"Abhay Parasnis"},{role:"CFO",name:"Dan Durn"}], desc:"Creative Cloud, PDF, marketing software. Dominant in design and document tools."},
+  {ticker:"CRM", name:"Salesforce", type:"pub", rank:32, val:"$248B", lat:37.7930, lng:-122.3962, loc:"San Francisco, CA", web:"salesforce.com", founders:"Marc Benioff, Parker Harris, Dave Moellenhoff, Frank Dominguez (1999)", team:[{role:"CEO",name:"Marc Benioff"},{role:"President",name:"Brian Millham"},{role:"CTO",name:"Parker Harris"},{role:"CFO",name:"Amy Weaver"}], desc:"World's largest CRM. Cloud software for sales, service, marketing. Enterprise SaaS leader."},
+  {ticker:"CSCO", name:"Cisco", type:"pub", rank:33, val:"$218B", lat:37.4100, lng:-121.9580, loc:"San Jose, CA", web:"cisco.com", founders:"Leonard Bosack, Sandy Lerner (1984)", team:[{role:"CEO",name:"Chuck Robbins"},{role:"CFO",name:"Scott Herren"}], desc:"Networking and cybersecurity giant. Routers, switches, Webex. Powers enterprise and cloud infrastructure."},
+  {ticker:"PEP", name:"PepsiCo", type:"pub", rank:34, val:"$248B", lat:41.0014, lng:-73.6873, loc:"Purchase, NY", web:"pepsico.com", founders:"Caleb Bradham (Pepsi 1898); merged 1965", team:[{role:"CEO",name:"Ramon Laguarta"},{role:"CFO",name:"Jamie Caulfield"}], desc:"Beverages and snacks. Pepsi, Lay's, Gatorade, Quaker. One of the world's largest food and drink companies."},
+  {ticker:"KO", name:"Coca-Cola", type:"pub", rank:35, val:"$268B", lat:33.7712, lng:-84.3904, loc:"Atlanta, GA", web:"coca-colacompany.com", founders:"John Pemberton (1886); Asa Candler built the company", team:[{role:"CEO",name:"James Quincey"},{role:"CFO",name:"John Murphy"}], desc:"World's largest beverage company. Coke, Sprite, Fanta. Global brand and distribution empire."},
+  {ticker:"NKE", name:"Nike", type:"pub", rank:36, val:"$148B", lat:45.5152, lng:-122.6784, loc:"Beaverton, OR", web:"nike.com", founders:"Bill Bowerman, Phil Knight (1964)", team:[{role:"CEO",name:"John Donahoe"},{role:"CFO",name:"Matthew Friend"}], desc:"World's largest athletic footwear and apparel company. Swoosh brand. Global sports and lifestyle."},
+  {ticker:"DIS", name:"Walt Disney", type:"pub", rank:37, val:"$218B", lat:34.1341, lng:-118.3215, loc:"Burbank, CA", web:"disney.com", founders:"Walt Disney, Roy O. Disney (1923)", team:[{role:"CEO",name:"Bob Iger"},{role:"CFO",name:"Hugh Johnston"}], desc:"Entertainment and media. Theme parks, streaming (Disney+), films, ESPN. Iconic global brand."},
+  {ticker:"INTC", name:"Intel", type:"pub", rank:38, val:"$128B", lat:37.3861, lng:-121.9639, loc:"Santa Clara, CA", web:"intel.com", founders:"Gordon Moore, Robert Noyce (1968)", team:[{role:"CEO",name:"Pat Gelsinger"},{role:"CFO",name:"David Zinsner"}], desc:"Semiconductor giant. CPUs, foundry push, AI chips. Competing with NVIDIA and AMD."},
+  {ticker:"AMD", name:"AMD", type:"pub", rank:39, val:"$348B", lat:37.3878, lng:-121.9680, loc:"Santa Clara, CA", web:"amd.com", founders:"Jerry Sanders, others (1969)", team:[{role:"CEO",name:"Lisa Su"},{role:"CFO",name:"Jean Hu"}], desc:"CPU and GPU maker. Ryzen, EPYC, MI300. Key NVIDIA competitor in AI and data center."},
+  {ticker:"QCOM", name:"Qualcomm", type:"pub", rank:40, val:"$248B", lat:32.9014, lng:-117.2077, loc:"San Diego, CA", web:"qualcomm.com", founders:"Irwin Jacobs, others (1985)", team:[{role:"CEO",name:"Cristiano Amon"},{role:"CFO",name:"Akash Palkhiwala"}], desc:"Mobile chips and 5G. Snapdragon in most Android phones. Expanding into PC and automotive."},
+  {ticker:"ACN", name:"Accenture", type:"pub", rank:41, val:"$248B", lat:53.3498, lng:-6.2603, loc:"Dublin, Ireland", web:"accenture.com", founders:"Arthur Andersen split (1989); Accenture name 2001", team:[{role:"CEO",name:"Julie Sweet"},{role:"CFO",name:"KC McClure"}], desc:"Global consulting and IT services. Digital transformation, cloud, strategy. One of the world's largest professional services firms."},
+  {ticker:"TXN", name:"Texas Instruments", type:"pub", rank:42, val:"$168B", lat:32.9098, lng:-96.9954, loc:"Dallas, TX", web:"ti.com", founders:"Cecil H. Green, J. Erik Jonsson, Eugene McDermott, Patrick Haggerty (1930)", team:[{role:"CEO",name:"Haviv Ilan"},{role:"CFO",name:"Rafael Lizardi"}], desc:"Analog and embedded chips. Industrial, automotive, personal electronics. Long-standing semiconductor leader."},
+  {ticker:"HON", name:"Honeywell", type:"pub", rank:43, val:"$148B", lat:35.2271, lng:-80.8431, loc:"Charlotte, NC", web:"honeywell.com", founders:"Albert Butz (1885); merged history", team:[{role:"CEO",name:"Vimal Kapur"},{role:"CFO",name:"Greg Lewis"}], desc:"Industrial conglomerate. Aerospace, building tech, safety, productivity. Diversified industrial leader."},
+  {ticker:"MCD", name:"McDonald's", type:"pub", rank:44, val:"$218B", lat:41.8781, lng:-87.6298, loc:"Chicago, IL", web:"mcdonalds.com", founders:"Richard and Maurice McDonald, Ray Kroc (1955)", team:[{role:"CEO",name:"Chris Kempczinski"},{role:"CFO",name:"Ian Borden"}], desc:"World's largest fast-food chain by revenue. 40,000+ locations. Global QSR and franchising model."},
+  {ticker:"TMO", name:"Thermo Fisher Scientific", type:"pub", rank:45, val:"$248B", lat:42.3765, lng:-71.2356, loc:"Waltham, MA", web:"thermofisher.com", founders:"Merger of Thermo Electron and Fisher Scientific (2006)", team:[{role:"CEO",name:"Marc Casper"},{role:"CFO",name:"Stephen Williamson"}], desc:"Life sciences and lab equipment. Instruments, reagents, services. Powers biopharma and research globally."},
+  {ticker:"BA", name:"Boeing", type:"pub", rank:46, val:"$118B", lat:38.8512, lng:-77.0402, loc:"Arlington, VA", web:"boeing.com", founders:"William Boeing (1916)", team:[{role:"CEO",name:"Stephanie Pope"},{role:"CFO",name:"Brian West"}], desc:"Aerospace and defense. Commercial jets, military aircraft. One of the world's largest plane makers."},
+  {ticker:"UNP", name:"Union Pacific", type:"pub", rank:47, val:"$168B", lat:41.2565, lng:-95.9345, loc:"Omaha, NE", web:"up.com", founders:"Abraham Lincoln chartered (1862)", team:[{role:"CEO",name:"Jim Vena"},{role:"CFO",name:"Jennifer Hamann"}], desc:"One of North America's largest railroads. Freight across the western US. Critical logistics backbone."},
+  {ticker:"LIN", name:"Linde", type:"pub", rank:48, val:"$248B", lat:41.3940, lng:-73.4537, loc:"Danbury, CT", web:"linde.com", founders:"Carl von Linde (1879); merger with Praxair 2018", team:[{role:"CEO",name:"Sanjiv Lamba"},{role:"CFO",name:"Matthew White"}], desc:"Industrial gases leader. Oxygen, nitrogen, hydrogen. Serves healthcare, manufacturing, and energy."},
+  {ticker:"UL", name:"Unilever", type:"pub", rank:49, val:"$128B", lat:51.5092, lng:-0.1194, loc:"London, UK (Victoria Embankment)", web:"unilever.com", founders:"Lever Bros, Margarine Unie merger (1930)", team:[{role:"CEO",name:"Hein Schumacher"},{role:"CFO",name:"Fernando Fernandez"}], desc:"Consumer goods giant. Dove, Hellmann's, Ben & Jerry's. One of the world's largest FMCG companies."},
+  {ticker:"SAP", name:"SAP", type:"pub", rank:50, val:"$248B", lat:49.2935, lng:8.6421, loc:"Walldorf, Germany", web:"sap.com", founders:"Dietmar Hopp, Hasso Plattner, others (1972)", team:[{role:"CEO",name:"Christian Klein"},{role:"CFO",name:"Dominik Asam"}], desc:"Enterprise software leader. ERP, S/4HANA, cloud. Powers many of the world's largest businesses."},
+  {ticker:"ANDR", name:"Anduril", type:"prv", rank:31, val:"$18B", lat:33.6695, lng:-117.8231, loc:"Costa Mesa, CA", web:"anduril.com", founders:"Palmer Luckey (2017)", foundersX:{"Palmer Luckey":"PalmerLuckey"}, team:[{role:"CEO",name:"Palmer Luckey",x:"PalmerLuckey"},{role:"CFO",name:"Brian W. Schimpf"}], desc:"Defense technology. Autonomous systems, drones, AI. Valued as one of the top defense tech startups."},
+  {ticker:"BREX", name:"Brex", type:"prv", rank:32, val:"$12B", lat:37.7878, lng:-122.3985, loc:"San Francisco, CA", web:"brex.com", founders:"Henrique Dubugras, Pedro Franceschi (2017)", team:[{role:"CEO",name:"Henrique Dubugras"},{role:"President",name:"Pedro Franceschi"},{role:"CFO",name:"Ben Gammell"}], desc:"Corporate cards and spend management. Startup and SMB focus. Competing with Ramp."},
+  {ticker:"AIR", name:"Airtable", type:"prv", rank:33, val:"$11B", lat:37.7882, lng:-122.4012, loc:"San Francisco, CA", web:"airtable.com", founders:"Howie Liu, Andrew Ofstad, Emmett Nicholas (2012)", team:[{role:"CEO",name:"Howie Liu"},{role:"CFO",name:"Sarah Friar"}], desc:"No-code database and workflow platform. Spreadsheet meets database. Popular with teams and creators."},
+  {ticker:"NOTN", name:"Notion", type:"prv", rank:34, val:"$10B", lat:37.7886, lng:-122.4040, loc:"San Francisco, CA", web:"notion.so", founders:"Ivan Zhao, Simon Last (2016)", team:[{role:"CEO",name:"Ivan Zhao"},{role:"COO",name:"Akshay Kothari"}], desc:"All-in-one workspace. Docs, wikis, tasks, databases. Used by millions for productivity and collaboration."},
+  {ticker:"ZAPI", name:"Zapier", type:"prv", rank:35, val:"$5B", lat:37.7749, lng:-122.4194, loc:"San Francisco, CA", web:"zapier.com", founders:"Wade Foster, Bryan Helmig, Mike Knoop (2011)", team:[{role:"CEO",name:"Wade Foster"},{role:"CFO",name:"Sheryl Soo"}], desc:"No-code automation. Connects 6,000+ apps. Workflow automation for SMBs and individuals."},
+  {ticker:"FAIR", name:"Faire", type:"prv", rank:36, val:"$12.9B", lat:37.7890, lng:-122.4060, loc:"San Francisco, CA", web:"faire.com", founders:"Max Rhodes, Marcelo Cortes, Jeff Kolovson, Daniele Perito (2017)", team:[{role:"CEO",name:"Max Rhodes"},{role:"CFO",name:"Lauren Cooks Levitan"}], desc:"Wholesale marketplace for independent retailers. Connects brands and local stores. One of the largest B2B marketplaces."},
+  {ticker:"DEVO", name:"Devoted Health", type:"prv", rank:37, val:"$12.8B", lat:42.3765, lng:-71.2356, loc:"Waltham, MA", web:"devoted.com", founders:"Ed Park, Todd Park, Jeremy Delinsky (2017)", team:[{role:"CEO",name:"Ed Park"},{role:"President",name:"Todd Park"},{role:"CFO",name:"Dave Wessinger"}], desc:"Medicare Advantage health plan. Tech-driven care for seniors. One of the fastest-growing health insurers."},
+  {ticker:"VERI", name:"Verily", type:"prv", rank:38, val:"$11.5B", lat:37.6556, lng:-122.4047, loc:"South San Francisco, CA", web:"verily.com", founders:"Alphabet/Google (2015)", team:[{role:"CEO",name:"Stephen Gillett"},{role:"CFO",name:"Brian Otis"}], desc:"Alphabet's life sciences unit. Clinical research, devices, population health. Focus on data-driven healthcare."},
+  {ticker:"INDG", name:"Indigo Ag", type:"prv", rank:39, val:"$3.5B", lat:42.3601, lng:-71.0589, loc:"Boston, MA", web:"indigoag.com", founders:"David Perry, Geoffrey von Maltzahn, others (2014)", team:[{role:"CEO",name:"Ron Hovsepian"},{role:"CFO",name:"Greg Beattie"}], desc:"Agtech. Microbial and digital solutions for farmers. Sustainability and crop health."},
+  {ticker:"SRVT", name:"ServiceTitan", type:"prv", rank:40, val:"$9.5B", lat:34.1425, lng:-118.2551, loc:"Glendale, CA", web:"servicetitan.com", founders:"Ara Mahdessian, Vahe Kuzoyan (2012)", team:[{role:"CEO",name:"Ara Mahdessian"},{role:"President",name:"Vahe Kuzoyan"},{role:"CFO",name:"John Chang"}], desc:"Software for home services. HVAC, plumbing, electrical. Field service management and dispatching."},
+  {ticker:"GOPUF", name:"Gopuff", type:"prv", rank:41, val:"$15B", lat:39.9526, lng:-75.1652, loc:"Philadelphia, PA", web:"gopuff.com", founders:"Yakir Gola, Rafael Ilishayev (2013)", team:[{role:"CEO",name:"Yakir Gola"},{role:"Co-CEO",name:"Rafael Ilishayev"},{role:"CFO",name:"Rodrigo Brumana"}], desc:"Instant delivery. Convenience and essentials in minutes. One of the largest quick-commerce players in the US."},
+  {ticker:"KRKN", name:"Kraken", type:"prv", rank:42, val:"$10.8B", lat:37.7894, lng:-122.4090, loc:"San Francisco, CA", web:"kraken.com", founders:"Jesse Powell, Thanh Luu (2011)", team:[{role:"CEO",name:"Dave Ripley"},{role:"CFO",name:"Carrie Dolan"}], desc:"Crypto exchange. One of the largest global exchanges. Focus on compliance and institutional services."},
+  {ticker:"CIRC", name:"Circle", type:"prv", rank:43, val:"$9B", lat:42.3601, lng:-71.0589, loc:"Boston, MA", web:"circle.com", founders:"Jeremy Allaire, Sean Neville (2013)", team:[{role:"CEO",name:"Jeremy Allaire"},{role:"CFO",name:"Jeremy Fox-Geen"}], desc:"USDC stablecoin issuer. Payments and treasury for businesses. Second-largest stablecoin by market cap."},
+  {ticker:"OUTR", name:"Outreach", type:"prv", rank:44, val:"$4.4B", lat:47.6062, lng:-122.3321, loc:"Seattle, WA", web:"outreach.io", founders:"Manny Medina, Gordon Hempton, Wes Hather, David Otero (2014)", team:[{role:"CEO",name:"Manny Medina"},{role:"CFO",name:"Melissa Fisher"}], desc:"Sales engagement platform. Revenue intelligence and outreach automation. Used by large sales teams."},
+  {ticker:"GONG", name:"Gong", type:"prv", rank:45, val:"$7.25B", lat:37.4419, lng:-122.1430, loc:"Palo Alto, CA", web:"gong.io", founders:"Amit Bendov, Eilon Reshef (2015)", team:[{role:"CEO",name:"Amit Bendov"},{role:"CFO",name:"Kelly Breslin Wright"}], desc:"Revenue intelligence. Conversation analytics for sales. AI-driven deal and pipeline insights."},
+  {ticker:"DEEL", name:"Deel", type:"prv", rank:46, val:"$12.5B", lat:37.7898, lng:-122.3980, loc:"San Francisco, CA", web:"deel.com", founders:"Alex Bouaziz, Shuo Wang (2019)", team:[{role:"CEO",name:"Alex Bouaziz"},{role:"President",name:"Shuo Wang"},{role:"CFO",name:"Philip Bernard"}], desc:"Global payroll and compliance. Hire and pay anyone anywhere. HR and EOR for distributed teams."},
+  {ticker:"LATT", name:"Lattice", type:"prv", rank:47, val:"$3B", lat:37.7902, lng:-122.4094, loc:"San Francisco, CA", web:"lattice.com", founders:"Jack Altman, Eric Koslow (2015)", team:[{role:"CEO",name:"Jack Altman"},{role:"CFO",name:"Brett Queener"}], desc:"People management and performance. Goals, engagement, compensation. HR platform for growing companies."},
+  {ticker:"FIGM", name:"Figma", type:"prv", rank:48, val:"$20B", lat:37.7906, lng:-122.4030, loc:"San Francisco, CA", web:"figma.com", founders:"Dylan Field, Evan Wallace (2016)", team:[{role:"CEO",name:"Dylan Field",x:"zoink"},{role:"President",name:"Amanda Kleha"},{role:"CFO",name:"Kris Rasmussen"}], desc:"Collaborative design tool. UI/UX, prototyping. Adobe acquisition blocked; remains independent. Used by millions of designers."},
+  {ticker:"MIRO", name:"Miro", type:"prv", rank:49, val:"$17.5B", lat:37.7910, lng:-122.4080, loc:"San Francisco, CA", web:"miro.com", founders:"Andrey Khusid, Oleg Shardin (2011)", team:[{role:"CEO",name:"Andrey Khusid"},{role:"President",name:"Varun Parmar"},{role:"CFO",name:"Steve Reardon"}], desc:"Online collaborative whiteboard. Async and real-time visual collaboration. Used by 60M+ users and enterprises."},
+  {ticker:"LOOM", name:"Loom", type:"prv", rank:50, val:"$1.5B", lat:37.7914, lng:-122.4020, loc:"San Francisco, CA", web:"loom.com", founders:"Joe Thomas, Vinay Hiremath, Shahed Khan (2015)", team:[{role:"CEO",name:"Joe Thomas"},{role:"CFO",name:"Allison Swanson"}], desc:"Async video messaging. Record and share quick videos. Popular for remote teams and product demos."}
+];
+
+let map, activeMarker = null;
+
+function formatVal(v) {
+  return (v || '')
+    .replace(/T\b/, ' Trillion')
+    .replace(/B\b/, ' Billion');
+}
+
+function initMap() {
+  map = new google.maps.Map(document.getElementById('map'), {
+    center: { lat: 25, lng: 10 },
+    zoom: 2,
+    minZoom: 2,
+    mapId: 'DEMO_MAP_ID',
+    gestureHandling: 'greedy',
+    disableDefaultUI: false,
+    zoomControl: true,
+    mapTypeControl: false,
+    streetViewControl: false,
+    fullscreenControl: true,
+  });
+
+  const { AdvancedMarkerElement } = google.maps.marker;
+
+  companies.forEach(c => {
+    const isPub = c.type === 'pub';
+    const color = isPub ? '#4a9eff' : '#f0a500';
+    const bgColor = isPub ? '#0d2a4a' : '#3a2800';
+
+    const pin = document.createElement('div');
+    pin.style.cssText = `
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: ${bgColor};
+      border: 1.5px solid ${color};
+      border-radius: 5px;
+      padding: 4px 8px;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 11px;
+      font-weight: 600;
+      color: ${color};
+      cursor: pointer;
+      white-space: nowrap;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.35);
+      transition: transform 0.12s, background 0.12s;
+      line-height: 1;
+    `;
+    pin.textContent = c.ticker;
+
+    pin.addEventListener('mouseenter', () => {
+      pin.style.background = isPub ? '#163a5f' : '#4d3800';
+      pin.style.transform = 'scale(1.1)';
+    });
+    pin.addEventListener('mouseleave', () => {
+      pin.style.background = bgColor;
+      pin.style.transform = 'scale(1)';
+    });
+
+    const marker = new AdvancedMarkerElement({
+      position: { lat: c.lat, lng: c.lng },
+      map,
+      content: pin,
+      title: c.ticker,
+    });
+
+    marker.addListener('click', () => showPanel(c));
+  });
+
+  document.querySelectorAll('.map-type-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const type = btn.dataset.maptype;
+      map.setMapTypeId(type);
+      document.querySelectorAll('.map-type-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    });
+  });
+}
+
+function showPanel(c) {
+  const isPub = c.type === 'pub';
+  document.getElementById('p-ticker').textContent = c.name;
+  document.getElementById('p-name').textContent = c.ticker;
+
+  // Logo
+  const logoEl = document.getElementById('p-logo');
+  if (c.web) {
+    logoEl.style.display = 'block';
+    logoEl.src = `https://logo.clearbit.com/${c.web}`;
+    logoEl.onerror = () => { logoEl.style.display = 'none'; };
+  } else {
+    logoEl.style.display = 'none';
+  }
+  const badge = document.getElementById('p-badge');
+  badge.textContent = isPub ? `#${c.rank} Public Company` : `#${c.rank} Private Company`;
+  badge.className = `panel-badge ${c.type}`;
+  document.getElementById('p-val').textContent = formatVal(c.val) + ' USD';
+  document.getElementById('p-desc').textContent = c.desc;
+  document.getElementById('p-loc-text').textContent = c.loc;
+
+  const foundersEl = document.getElementById('p-founders');
+  if (!c.founders) {
+    foundersEl.textContent = '—';
+  } else {
+    const parts = c.founders.split(/\s*,\s*/);
+    const foundersX = c.foundersX || {};
+    const html = parts.map(part => {
+      const paren = part.indexOf('(');
+      const name = paren >= 0 ? part.slice(0, paren).trim() : part;
+      const suffix = paren >= 0 ? ' ' + part.slice(paren) : '';
+      const xHandle = foundersX[name];
+      const url = xHandle ? `https://x.com/${xHandle}` : `https://en.wikipedia.org/wiki/Special:Search?search=${encodeURIComponent(name)}`;
+      return `<a href="${url}" target="_blank" rel="noopener">${name}</a>${suffix}`;
+    }).join(', ');
+    foundersEl.innerHTML = html;
+  }
+
+  const teamEl = document.getElementById('p-team');
+  teamEl.innerHTML = '';
+  (c.team || []).forEach(member => {
+    const row = document.createElement('div');
+    row.className = 'panel-team-row';
+    const url = member.x ? `https://x.com/${member.x}` : `https://en.wikipedia.org/wiki/Special:Search?search=${encodeURIComponent(member.name)}`;
+    row.innerHTML = `<span class="panel-team-role">${member.role}</span><span class="panel-team-name"><a href="${url}" target="_blank" rel="noopener">${member.name}</a></span>`;
+    teamEl.appendChild(row);
+  });
+
+  const webEl = document.getElementById('p-web');
+  const webText = document.getElementById('p-web-text');
+  if (c.web) {
+    webEl.href = 'https://' + c.web;
+    webText.textContent = c.web;
+    webEl.style.display = 'inline-flex';
+  } else {
+    webEl.style.display = 'none';
+  }
+
+  document.getElementById('info-panel').classList.add('visible');
+  document.getElementById('info-panel').scrollTop = 0;
+}
+
+function closePanel() {
+  document.getElementById('info-panel').classList.remove('visible');
+}
+
+// ── Search ─────────────────────────────────────────────────────────────────
+(function() {
+  const input = document.getElementById('search-input');
+  const dropdown = document.getElementById('search-dropdown');
+  const clearBtn = document.getElementById('search-clear');
+  let activeIndex = -1;
+  let results = [];
+
+  function normalize(s) {
+    return (s || '').toLowerCase();
+  }
+
+  function scoreMatch(c, q) {
+    // Rank search mode: "#N" only matches exact rank, nothing else
+    if (/^#\d+$/.test(q)) {
+      return q === '#' + c.rank ? 4 : 0;
+    }
+
+    const fields = [
+      normalize(c.ticker),
+      normalize(c.name),
+      normalize(c.loc),
+      normalize(c.founders),
+      normalize(c.desc),
+      ...(c.team || []).map(t => normalize(t.name) + ' ' + normalize(t.role))
+    ];
+    const hasExact = fields.some(f => f.includes(q));
+    const tickerExact = normalize(c.ticker) === q;
+    const nameStart = normalize(c.name).startsWith(q);
+    return tickerExact ? 3 : nameStart ? 2 : hasExact ? 1 : 0;
+  }
+
+  function renderDropdown() {
+    dropdown.innerHTML = '';
+    activeIndex = -1;
+
+    if (results.length === 0) {
+      const msg = document.createElement('div');
+      msg.className = 'search-no-results';
+      msg.textContent = 'No companies found';
+      dropdown.appendChild(msg);
+    } else {
+      results.forEach((c, i) => {
+        const item = document.createElement('div');
+        item.className = 'search-result';
+        item.setAttribute('role', 'option');
+        item.dataset.index = i;
+
+        // Logo thumbnail
+        const logoImg = document.createElement('img');
+        logoImg.style.cssText = 'width:24px;height:24px;border-radius:4px;object-fit:contain;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);padding:2px;flex-shrink:0;';
+        logoImg.src = `https://logo.clearbit.com/${c.web}`;
+        logoImg.alt = '';
+        logoImg.onerror = () => { logoImg.style.display = 'none'; };
+
+        const ticker = document.createElement('span');
+        ticker.className = `sr-ticker ${c.type}`;
+        ticker.textContent = c.ticker;
+
+        const infoDiv = document.createElement('div');
+        infoDiv.className = 'sr-info';
+        const nameDiv = document.createElement('div');
+        nameDiv.className = 'sr-name';
+        nameDiv.textContent = c.name;
+        const metaDiv = document.createElement('div');
+        metaDiv.className = 'sr-meta';
+        metaDiv.textContent = c.loc;
+        infoDiv.appendChild(nameDiv);
+        infoDiv.appendChild(metaDiv);
+
+        const val = document.createElement('span');
+        val.className = 'sr-val';
+        val.textContent = formatVal(c.val);
+
+        item.appendChild(logoImg);
+        item.appendChild(ticker);
+        item.appendChild(infoDiv);
+        item.appendChild(val);
+
+        item.addEventListener('mouseenter', () => setActive(i));
+        item.addEventListener('click', () => selectResult(i));
+        dropdown.appendChild(item);
+      });
+    }
+
+    dropdown.style.display = 'block';
+  }
+
+  function setActive(i) {
+    activeIndex = i;
+    dropdown.querySelectorAll('.search-result').forEach((el, idx) => {
+      el.classList.toggle('active', idx === i);
+    });
+  }
+
+  function selectResult(i) {
+    const c = results[i];
+    if (!c) return;
+    // Fly map to company
+    if (window.map) {
+      map.panTo({ lat: c.lat, lng: c.lng });
+      const currentZoom = map.getZoom();
+      if (currentZoom < 5) map.setZoom(5);
+    }
+    // Open info panel
+    showPanel(c);
+    // Clear search UI
+    input.value = '';
+    clearBtn.style.display = 'none';
+    closeDropdown();
+    input.blur();
+  }
+
+  function closeDropdown() {
+    dropdown.style.display = 'none';
+    results = [];
+    activeIndex = -1;
+  }
+
+  input.addEventListener('input', () => {
+    const q = input.value.trim();
+    clearBtn.style.display = q ? 'block' : 'none';
+    if (!q) { closeDropdown(); return; }
+    const norm = normalize(q);
+    const scored = companies
+      .map(c => ({ c, score: scoreMatch(c, norm) }))
+      .filter(x => x.score > 0)
+      .sort((a, b) => b.score - a.score || a.c.name.localeCompare(b.c.name));
+    results = scored.map(x => x.c).slice(0, 12);
+    renderDropdown();
+  });
+
+  input.addEventListener('keydown', e => {
+    if (dropdown.style.display === 'none') return;
+    const items = dropdown.querySelectorAll('.search-result');
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      setActive(Math.min(activeIndex + 1, items.length - 1));
+      items[activeIndex]?.scrollIntoView({ block: 'nearest' });
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      setActive(Math.max(activeIndex - 1, 0));
+      items[activeIndex]?.scrollIntoView({ block: 'nearest' });
+    } else if (e.key === 'Enter') {
+      e.preventDefault();
+      if (activeIndex >= 0) selectResult(activeIndex);
+      else if (results.length === 1) selectResult(0);
+    } else if (e.key === 'Escape') {
+      closeDropdown();
+      input.blur();
+    }
+  });
+
+  clearBtn.addEventListener('click', () => {
+    input.value = '';
+    clearBtn.style.display = 'none';
+    closeDropdown();
+    input.focus();
+  });
+
+  // Close dropdown when clicking outside
+  document.addEventListener('click', e => {
+    if (!document.getElementById('search-wrap').contains(e.target)) {
+      closeDropdown();
+    }
+  });
+
+  // Keyboard shortcut: '/' or Cmd+K to focus search
+  document.addEventListener('keydown', e => {
+    if ((e.key === '/' || (e.key === 'k' && (e.metaKey || e.ctrlKey))) && document.activeElement !== input) {
+      e.preventDefault();
+      input.focus();
+      input.select();
+    }
+  });
+})();
+</script>
+
+<script async
+  src="https://maps.googleapis.com/maps/api/js?key=__GOOGLE_MAPS_API_KEY__&libraries=marker&callback=initMap">
+</script>
+
+</body>
+</html>
